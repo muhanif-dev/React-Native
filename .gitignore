@@ -1,0 +1,34 @@
+# Dependencies
+**/node_modules/
+
+# Local Android tooling state
+/.android/
+/.android-user/
+/.gradle-user/
+
+# Android generated files and local SDK paths
+**/android/**/build/
+**/android/.gradle/
+**/android/local.properties
+**/android/**/.cxx/
+**/android/prefab/
+**/android/app/src/main/res_backup/
+**/android/app/src/main/assets/index.android.bundle
+**/android/app/src/main/jniLibs/
+
+# iOS generated files and local settings
+**/ios/Pods/
+**/ios/build/
+**/ios/DerivedData/
+**/ios/**/.xcode.env.local
+
+# Common generated files
+**/.DS_Store
+**/coverage/
+**/*.jsbundle
+**/npm-debug.log
+**/yarn-error.log
+
+# Keep the Android debug key, but never add a release signing key.
+**/*.keystore
+!**/debug.keystore
