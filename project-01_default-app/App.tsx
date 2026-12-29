@@ -10,7 +10,7 @@ export default function App(): React.JSX.Element {
         <View>
           <Text>Welcome</Text>
           <Text>Muhammad Hanif</Text>
-          <Text>Muhammad Hanif</Text>
+          <Text>This is my first React Native app</Text>
         </View>
       </SafeAreaView>
     </SafeAreaProvider>

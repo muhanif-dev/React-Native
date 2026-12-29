@@ -60,6 +60,7 @@ react {
 def enableProguardInReleaseBuilds = false
 
 def reactAndroidPrefabDir = rootProject.file("prefab")
+def reactAndroidJniLibsDir = layout.buildDirectory.dir("generated/reactAndroidJniLibs").get().asFile
 def reactNativePackage = new groovy.json.JsonSlurper().parse(file("../../node_modules/react-native/package.json"))
 def reactAndroidPrefabConfiguration = configurations.detachedConfiguration(
         dependencies.create("com.facebook.react:react-android:${reactNativePackage.version}")
@@ -75,6 +76,7 @@ tasks.register("prepareReactAndroidPrefab") {
     inputs.file(file("src/main/cmake/ReactAndroidConfig.cmake"))
     inputs.file(file("src/main/cmake/ReactAndroidConfigVersion.cmake"))
     outputs.dir(reactAndroidPrefabDir)
+    outputs.dir(reactAndroidJniLibsDir)
 
     doLast {
         def reactAndroidAar = reactAndroidPrefabConfiguration.singleFile
@@ -98,11 +100,40 @@ tasks.register("prepareReactAndroidPrefab") {
             from(file("src/main/cmake/ReactAndroidConfigVersion.cmake"))
             into(file("${reactAndroidPrefabDir}/cmake/ReactAndroid"))
         }
+
+        // AGP does not package shared libraries imported through our generated Prefab config.
+        // Stage React Native's runtime libraries as generated jniLibs so they are included in the APK.
+        ["jsi", "reactnative"].each { moduleName ->
+            file("${reactAndroidPrefabDir}/modules/${moduleName}/libs").eachDir { abiDir ->
+                def abi = abiDir.name.replaceFirst(/^android\./, "")
+                copy {
+                    from(abiDir) {
+                        include "*.so"
+                    }
+                    into(new File(reactAndroidJniLibsDir, abi))
+                }
+            }
+        }
+
+        copy {
+            from(zipTree(reactAndroidAar)) {
+                include "jni/**/libhermestooling.so"
+                eachFile { details ->
+                    details.relativePath = new RelativePath(
+                            true,
+                            details.relativePath.segments.drop(1) as String[]
+                    )
+                }
+                includeEmptyDirs = false
+            }
+            into(reactAndroidJniLibsDir)
+        }
     }
 }
 
 tasks.configureEach { task ->
-    if (task.name.startsWith("configureCMake")) {
+    if (task.name.startsWith("configureCMake") ||
+            (task.name.startsWith("merge") && task.name.endsWith("JniLibFolders"))) {
         task.dependsOn("prepareReactAndroidPrefab")
     }
 }
@@ -125,8 +156,20 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
+    externalNativeBuild {
+        cmake {
+            version "4.1.2"
+        }
+    }
+
     buildFeatures {
         prefab true
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDir(reactAndroidJniLibsDir)
+        }
     }
 
     namespace "com.calculator"
@@ -138,7 +181,9 @@ android {
         versionName "1.0"
         externalNativeBuild {
             cmake {
-                arguments "-DReactAndroid_DIR=${reactAndroidPrefabDir}/cmake/ReactAndroid"
+                // React Native's graphicsConversions.h uses std::format without including <format>.
+                // NDK 26 gates this library API behind -fexperimental-library.
+                arguments "-DReactAndroid_DIR=${reactAndroidPrefabDir}/cmake/ReactAndroid", "-DCMAKE_CXX_FLAGS=-include format -fexperimental-library"
             }
         }
     }
