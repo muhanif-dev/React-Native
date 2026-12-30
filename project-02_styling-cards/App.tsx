@@ -1,45 +1,84 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native'
+import React, { Component } from 'react'
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+export default class App extends Component {
+  render() {
+    return (
+      <>
+     
+      <ScrollView>
+      
+        <View style={styles.container}> 
+          <Text style={styles.heading}>Flat Cards</Text>
+          <View style={[styles.box, styles.box1]}>
+            <Text>Green</Text>
+          </View>
+          <View style={[styles.box, styles.box2]}>
+            <Text>Yellow</Text>
+          </View>
+          <View style={[styles.box, styles.box3]}>
+            <Text>Blue</Text>
+          </View>
+        </View>
+  
+      </ScrollView>
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+      <View>
+        <Text style={styles.heading}>
+          Scrollable Cards
+        </Text>
+        <ScrollView >
+          <SafeAreaView>
+        <View style={[styles.box, styles.box2]}>
+            <Text>Yellow</Text>
+          </View><View style={[styles.box, styles.box2]}>
+            <Text>Yellow</Text>
+          </View><View style={[styles.box, styles.box2]}>
+            <Text>Yellow</Text>
+          </View><View style={[styles.box, styles.box2]}>
+            <Text>Yellow</Text>
+          </View><View style={[styles.box, styles.box2]}>
+            <Text>Yellow</Text>
+          </View><View style={[styles.box, styles.box2]}>
+            <Text>Yellow</Text>
+          </View>
+          </SafeAreaView>
+          </ScrollView>
+      </View>
 
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
-}
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
+       </>
+      
+    )
+  }
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-  },
-});
+    backgroundColor: '#9e6262',
 
-export default App;
+    },
+  heading: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    margin: 10,
+    marginTop: 20,
+  },
+  box:{
+    width: '30%',
+    height: '40%',
+    textAlign: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+    margin: 10,
+    borderRadius: 10,
+  },
+  box1: {
+        backgroundColor: "green",
+  },
+  box2: {
+        backgroundColor: "yellow",
+  },
+  box3: {
+        backgroundColor: "blue",
+  }
+})
