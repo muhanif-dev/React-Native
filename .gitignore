@@ -23,6 +23,7 @@
 **/ios/**/.xcode.env.local
 
 # Common generated files
+**/.bundle/
 **/.DS_Store
 **/coverage/
 **/*.jsbundle
