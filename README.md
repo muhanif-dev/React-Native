@@ -20,3 +20,12 @@ git push
 ```
 
 The root `.gitignore` excludes installed dependencies and generated Android/iOS build files. Keep source files, native project configuration, and lockfiles in Git.
+
+T1
+npm start -- --port 8083
+
+T2
+& "C:\Users\Muhammad Hanif\AppData\Local\Android\Sdk\platform-tools\adb.exe" devices -l
+
+T2
+npm run android -- --device 0H73A31I221000B8 --port 8083 --no-packager --active-arch-only
